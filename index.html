@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Countdown do culto</title>
+<meta name="claude:search" content="Contagem regressiva de 7 minutos e 30 segundos para telão de igreja, com fundo granulado em azul, magenta e preto que evolui conforme o tempo passa, e logo da igreja, sem som. Começa escura, com granulado e gradientes em movimento, e fica clara a partir de 3:33. Números enormes em fonte serifada, com motion design nos 10 segundos finais e tela escura ao terminar. Também chamado de countdown de culto ou timer de abertura.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;500;600&display=swap" rel="stylesheet">
+<style>@font-face{font-family:"Instrument Serif";src:url(fonts/InstrumentSerif-Regular.ttf) format("truetype");font-style:normal;font-display:block}@font-face{font-family:"Instrument Serif";src:url(fonts/InstrumentSerif-Italic.ttf) format("truetype");font-style:italic;font-display:block}</style>
+<style>
+/* Plano: uma coisa memorável = numerais serifados gigantes; o resto é atmosfera.
+   Escuro "vigília": #000, azul-noite #13226b, petróleo #0c4a54, texto marfim #f1efe9.
+   Claro "aurora": #fbfbfd, céu #b9d3ff, pêssego #ffd2c0, tinta #0a0c14. */
+:root{color-scheme:dark;--bg:#000;--ink:#f6f4ee;--c1:#2457ff;--c2:#ff2d87;--c3:#00c9a7;--c4:#ff7a1a;--c5:#ffe14d;--go:.9;--grain:.2}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow:hidden;transition:background 2.4s ease,color 2.4s ease}
+body.light{--bg:#fafafa;--ink:#0a0c14;--c1:#6f9bff;--c2:#ff7fb6;--c3:#4fe3c8;--c4:#ffab6b;--c5:#fff07a;--go:.6;--grain:.1}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid color-mix(in srgb,var(--ink) 25%,transparent);background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--ink);cursor:pointer}
+button:hover{background:color-mix(in srgb,var(--ink) 16%,transparent)}button:focus-visible{outline:3px solid #6aa0ff;outline-offset:2px}
+button.main{background:var(--ink);color:var(--bg)}
+</style>
+</head>
+<body>
+<style>
+#stage{position:fixed;inset:0;display:grid;place-items:center;overflow:hidden;background:#000}
+#bg{position:absolute;inset:-6%;width:112%;height:112%;filter:blur(26px) saturate(1.15)}
+#grain{position:absolute;inset:0;pointer-events:none;background-size:256px 256px;opacity:.9;mix-blend-mode:normal}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+</style>
+<div id="stage">
+  <canvas id="bg" width="192" height="108"></canvas>
+
+<style>
+#clock{position:relative;display:flex;align-items:center;justify-content:center;font:400 clamp(120px,31vw,520px)/.9 "Instrument Serif",Georgia,serif;letter-spacing:-.02em;transition:opacity .6s,filter .6s}
+#clock .d{display:inline-block;width:.52em;text-align:center}
+#clock .c{display:inline-block;width:.28em;text-align:center;font-style:italic;opacity:.6;transform:translateY(-.06em)}
+#clock .d.tick{animation:tk .7s cubic-bezier(.2,.8,.2,1)}
+@keyframes tk{from{transform:translateY(.12em);opacity:0;filter:blur(14px)}to{transform:none;opacity:1;filter:none}}
+body.light #clock{font-style:normal}
+body.ten #clock,body.end #clock{opacity:0;filter:blur(30px)}
+#big{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+#big span{position:absolute;font:italic 400 min(92vh,70vw)/.8 "Instrument Serif",Georgia,serif;letter-spacing:-.04em;will-change:transform,filter,opacity}
+#big span.o{color:transparent;-webkit-text-stroke:2px color-mix(in srgb,var(--ink) 35%,transparent)}
+.ring{position:absolute;left:50%;top:50%;width:20vmin;height:20vmin;margin:-10vmin;border-radius:50%;border:2px solid color-mix(in srgb,var(--ink) 45%,transparent);pointer-events:none}
+#bar{position:absolute;left:0;bottom:0;height:3px;background:var(--ink);opacity:.35;width:100%;transition:width .3s linear}
+body.end #bar,body.ten #bar{opacity:0}
+body.end{--bg:#000;--ink:#f6f4ee;--c1:#0d1c52;--c2:#3a0c22;--c3:#03302a;--c4:#3a1a06;--c5:#2a2408;--go:.6}
+</style>
+  <div id="clock" aria-live="off"></div>
+  <div id="big"></div>
+  <div id="bar"></div>
+  <div id="grain"></div>
+  <div id="flash"></div>
+</div>
+
+<style>
+#logo{position:fixed;left:clamp(16px,3vw,40px);bottom:clamp(16px,3vw,36px);display:flex;align-items:center;gap:10px;color:var(--ink);opacity:.9;transition:color 2.4s ease,opacity 1s;pointer-events:none}
+#logo svg{height:clamp(30px,3.6vw,46px);width:auto;flex:none}
+#logo b{display:block;font:200 clamp(24px,2.9vw,38px)/.85 Inter,sans-serif;letter-spacing:.02em}
+#logo i{display:block;font:300 clamp(7px,.8vw,10.5px)/1 Inter,sans-serif;font-style:normal;letter-spacing:1.05em;margin-top:.7em}
+body.ten #logo{opacity:.5}
+</style>
+<div id="logo" aria-label="Filhos de Sião"><svg viewBox="0 0 982 982" aria-hidden="true"><path fill="currentColor" d="M302 42L253 66L211 93L174 122L130 165L97 205L75 238L40 306L25 347L23 363L16 380L5 458L4 510L9 562L16 603L23 620L27 642L31 648L40 677L47 688L50 700L82 756L112 798L163 851L219 896L258 920L308 944L350 958L367 961L383 968L457 978L525 978L594 969L612 962L645 954L663 946L668 946L687 957L704 955L710 952L718 942L719 920L711 908L696 901L687 902L675 908L666 922L664 932L660 936L639 945L578 960L516 968L457 967L377 954L317 935L259 907L254 899L262 886L262 868L255 854L254 840L248 827L248 820L261 813L272 797L271 788L265 779L264 766L265 759L278 733L278 694L260 681L232 652L187 634L151 606L146 598L142 548L126 520L115 507L96 492L87 479L79 461L66 447L58 446L45 460L30 469L24 469L17 464L16 451L20 430L42 401L55 389L55 374L48 362L47 342L44 336L47 320L51 313L89 276L140 233L188 202L224 186L242 181L246 176L258 141L268 133L278 117L294 101L336 75L343 77L339 85L313 108L310 116L312 123L317 127L341 123L359 106L393 88L418 68L424 52L423 37L416 29L419 23L445 17L503 16L523 18L527 23L529 37L538 49L551 59L551 70L544 75L504 74L492 76L474 92L470 109L472 116L478 121L509 122L513 113L503 94L509 88L519 88L527 93L535 105L536 127L529 136L519 140L507 141L491 149L475 163L457 192L459 214L456 217L423 225L415 231L407 249L409 256L414 261L415 269L421 273L444 274L452 272L477 247L489 230L505 219L511 219L514 222L516 237L521 243L529 247L542 249L553 255L559 254L577 234L587 232L609 241L646 241L657 235L662 235L671 245L671 257L665 265L649 274L612 283L582 281L545 267L491 267L435 302L396 341L377 381L375 395L368 406L370 461L365 472L367 495L389 519L443 553L475 553L491 544L525 538L545 538L587 557L588 609L615 648L618 659L618 673L610 707L611 716L622 743L625 770L622 802L629 816L641 818L648 815L660 802L685 787L696 772L729 741L737 724L750 708L758 692L768 654L775 642L781 617L781 604L790 587L793 555L806 521L811 500L810 479L815 469L816 437L782 417L769 405L755 385L740 377L731 368L719 351L718 333L723 328L728 329L739 342L746 360L752 363L764 360L772 361L787 384L808 384L812 381L817 365L828 351L827 342L809 323L792 296L779 284L762 277L750 261L754 256L760 256L778 272L794 276L806 276L827 267L844 265L852 255L859 237L854 205L849 193L849 188L853 186L871 205L893 236L920 284L944 342L958 397L961 422L957 428L949 427L944 432L945 461L951 478L950 489L942 495L925 497L889 545L889 611L884 619L874 624L872 654L864 668L856 696L857 737L871 747L877 767L854 800L821 834L820 839L828 842L870 799L918 728L933 698L936 687L942 679L945 665L950 657L957 635L959 622L967 603L968 585L975 555L978 517L976 440L967 381L942 304L907 237L884 203L852 164L811 124L769 91L733 68L691 49L683 43L642 28L625 25L614 19L594 17L567 10L504 4L461 5L415 10L389 17L369 19L360 24L340 28Z"/></svg><div><b>FILHOS</b><i>DE SIÃO</i></div></div>
+<style>
+#ui{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:10px;border-radius:28px;background:color-mix(in srgb,var(--bg) 70%,transparent);backdrop-filter:blur(12px);transition:opacity .5s;width:max-content;max-width:calc(100vw - 32px)}
+#ui label{display:flex;align-items:center;gap:8px;font-size:14px;padding:0 8px;opacity:.8}
+#ui input{width:100px;accent-color:#6aa0ff}
+#hint{position:fixed;top:14px;left:0;right:0;text-align:center;font-size:13px;opacity:.6;transition:opacity .5s}
+body.idle #ui,body.idle #hint{opacity:0;pointer-events:none}
+body.idle,body.fs{cursor:none}
+body.fs #ui,body.fs #hint{display:none}
+</style>
+<div id="hint">Espaço: iniciar ou pausar · F: tela cheia · R: reiniciar. Em tela cheia só os números e o logo aparecem.</div>
+<div id="ui">
+  <button class="main" id="go">Iniciar</button>
+  <button id="reset">Reiniciar</button>
+  <button id="t1">Testar virada (3:40)</button>
+  <button id="t2">Testar final (0:15)</button>
+  <button id="fs">Tela cheia</button>
+  </div>
+
+<script>
+{
+const $=id=>document.getElementById(id),B=document.body;
+const TOTAL=450,LIGHT_AT=213,HOLD=10;
+const reduce=false; // telão: anima sempre, mesmo com 'reduzir movimento' ligado no sistema
+let pulse=0,remain=TOTAL,running=false,endAt=0,tick=null,lastSec=-1,phase=-1,wake=null,prev='',holdT=null;
+
+function flash(o,s){const f=$('flash');f.style.transition='none';f.style.opacity=o;requestAnimationFrame(()=>requestAnimationFrame(()=>{f.style.transition=`opacity ${s}s ease-out`;f.style.opacity=0}))}
+function setPhase(r){
+  const p=r<=10?2:r<=LIGHT_AT?1:0;
+  if(p!==phase){if(running&&phase===0&&p===1)flash(.55,1.6);phase=p}
+  B.classList.toggle('light',r<=LIGHT_AT&&r>0);
+  B.classList.toggle('ten',r<=10&&r>0);
+}
+function drawClock(r){
+  const s=Math.floor(r/60)+':'+String(r%60).padStart(2,'0');
+  const el=$('clock');
+  if(el.children.length!==s.length){el.innerHTML=[...s].map(ch=>ch===':'?'<span class="c">:</span>':'<span class="d"></span>').join('');prev=''}
+  [...s].forEach((ch,i)=>{if(ch===':')return;const d=el.children[i];if(prev[i]!==ch){d.textContent=ch;d.classList.remove('tick');void d.offsetWidth;d.classList.add('tick')}});
+  prev=s;
+}
+function bigNumber(n){
+  const box=$('big');
+  for(const old of [...box.children]){
+    if(old.classList.contains('ring'))continue;
+    const a=old.animate([{opacity:1,transform:'scale(1)',filter:'blur(0)'},{opacity:0,transform:'scale(.72) translateY(-4%)',filter:'blur(28px)'}],{duration:reduce?1:550,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'});
+    a.onfinish=()=>old.remove();
+  }
+  const echo=document.createElement('span');echo.className='o';echo.textContent=n;
+  const main=document.createElement('span');main.textContent=n;
+  box.append(echo,main);
+  if(reduce)return;
+  main.animate([{opacity:0,transform:'scale(1.55)',filter:'blur(40px)',letterSpacing:'.2em'},{opacity:1,transform:'scale(1)',filter:'blur(0)',letterSpacing:'-.04em'}],{duration:780,easing:'cubic-bezier(.16,1,.3,1)',fill:'forwards'});
+  echo.animate([{opacity:0,transform:'scale(1)'},{opacity:.9,transform:'scale(1.06)',offset:.3},{opacity:0,transform:'scale(1.45)'}],{duration:1000,easing:'cubic-bezier(.2,.7,.2,1)',fill:'forwards'});
+  const ring=document.createElement('div');ring.className='ring';box.append(ring);
+  ring.animate([{transform:'scale(.4)',opacity:.9},{transform:'scale(9)',opacity:0}],{duration:1100,easing:'cubic-bezier(.1,.7,.3,1)'}).onfinish=()=>ring.remove();
+  pulse=1;
+}
+function render(){
+  const r=Math.max(0,Math.ceil(remain));
+  if(r===lastSec)return;lastSec=r;
+  setPhase(r);
+  $('bar').style.width=(r/TOTAL*100)+'%';
+  if(r===0&&running){end();return}
+  if(r<=10&&r>0){if(running||!$('big').children.length)bigNumber(r)}
+  else{$('big').innerHTML='';drawClock(r)}
+}
+function end(){
+  running=false;clearInterval(tick);
+  const box=$('big');for(const o of [...box.children])o.animate([{opacity:1,filter:'blur(0)'},{opacity:0,filter:'blur(40px)',transform:'scale(1.3)'}],{duration:900,fill:'forwards'}).onfinish=()=>o.remove();
+  B.classList.remove('ten','light');B.classList.add('end','idle');flash(.85,1.8);
+  $('go').textContent='Iniciar';
+  try{wake&&wake.release()}catch(e){}
+  holdT=setTimeout(()=>{holdT=null;B.classList.remove('idle')},HOLD*1000);
+}
+async function start(){
+  if(remain<=0)reset();
+  B.classList.remove('end');clearTimeout(holdT);holdT=null;
+  running=true;endAt=performance.now()+remain*1000;
+  tick=setInterval(()=>{remain=(endAt-performance.now())/1000;render()},100);
+  $('go').textContent='Pausar';wakeUi();
+  try{wake=await navigator.wakeLock.request('screen')}catch(e){}
+}
+function pause(){running=false;clearInterval(tick);$('go').textContent='Continuar'}
+function reset(sec=TOTAL){
+  if(running)pause();clearTimeout(holdT);holdT=null;
+  remain=sec;lastSec=-1;phase=-1;$('big').innerHTML='';B.classList.remove('end','ten','light');render();
+  $('go').textContent='Iniciar';
+}
+$('go').onclick=()=>running?pause():start();
+$('reset').onclick=()=>reset();
+$('t1').onclick=()=>{reset(220);start()};
+$('t2').onclick=()=>{reset(15);start()};
+$('fs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}};
+document.addEventListener('fullscreenchange',()=>B.classList.toggle('fs',!!document.fullscreenElement));
+addEventListener('keydown',e=>{
+  if(e.code==='Space'){e.preventDefault();$('go').click()}else if(e.key==='f'||e.key==='F')$('fs').click();else if(e.key==='r'||e.key==='R')reset()});
+let idleT;function wakeUi(){if(holdT)return;B.classList.remove('idle');clearTimeout(idleT);idleT=setTimeout(()=>{if(running)B.classList.add('idle')},2500)}
+addEventListener('pointermove',wakeUi);addEventListener('pointerdown',wakeUi);
+
+// ---------- fundo granulado que evolui com o tempo ----------
+const cv=$('bg'),cx=cv.getContext('2d'),W=cv.width,H=cv.height;
+// cores da referência
+const COL={blue:[42,44,214],deep:[24,22,120],mag:[196,52,214],glow:[244,228,240]};
+// estados por progresso (0 = 5:00, 1 = 0:00). [x,y,raio] relativos à tela
+const K=[
+ {p:0,   blue:[.05,1.0,.30],deep:[.6,1.1,.25],mag:[-.05,1.05,.12],glow:[-.1,1.1,.04]},
+ {p:1-213/TOTAL, blue:[.42,.58,.62],deep:[.75,.95,.45],mag:[.12,.82,.42],glow:[.0,.95,.30]},
+ {p:1-209/TOTAL,blue:[.85,.25,.62],deep:[.95,.0,.40],mag:[.18,.85,.60],glow:[.45,.6,.72]},
+ {p:1-60/TOTAL, blue:[.95,.08,.55],deep:[1.0,-.1,.35],mag:[.08,.95,.55],glow:[.5,.52,.95]},
+ {p:1-10/TOTAL,blue:[1.05,.0,.45],deep:[1.1,-.2,.30],mag:[.0,1.0,.50],glow:[.5,.5,1.25]},
+ {p:1,   blue:[1.05,.0,.45],deep:[1.1,-.2,.30],mag:[.0,1.0,.50],glow:[.5,.5,1.3]}
+];
+const END={blue:[.3,.8,.35],deep:[.7,.9,.3],mag:[.1,1,.1],glow:[0,1.1,.02]};
+const ease=t=>t*t*(3-2*t),lerp=(a,b,t)=>a+(b-a)*t;
+let endMix=0;
+function state(p){
+  let i=0;while(i<K.length-2&&p>K[i+1].p)i++;
+  const A=K[i],Bk=K[i+1],t=ease(Math.min(1,Math.max(0,(p-A.p)/(Bk.p-A.p))));
+  const o={};for(const k in COL)o[k]=A[k].map((v,j)=>lerp(v,Bk[k][j],t));return o;
+}
+function blob(c,x,y,r,al=1){
+  const R=r*Math.max(W,H),g=cx.createRadialGradient(x*W,y*H,0,x*W,y*H,R);
+  g.addColorStop(0,`rgba(${c},${al})`);g.addColorStop(.55,`rgba(${c},${al*.55})`);g.addColorStop(1,`rgba(${c},0)`);
+  cx.fillStyle=g;cx.fillRect(0,0,W,H);
+}
+function draw(ms){
+  const t=ms/1000,p=Math.min(1,Math.max(0,1-remain/TOTAL));
+  endMix+=((B.classList.contains('end')?1:0)-endMix)*.03;
+  let S=state(p);
+  if(endMix>.001)for(const k in S)S[k]=S[k].map((v,j)=>lerp(v,END[k][j],endMix));
+  pulse*=.94;
+  cx.globalCompositeOperation='source-over';cx.fillStyle='#000';cx.fillRect(0,0,W,H);
+  const M=reduce?0:1,wob=(k,f,ph)=>M*Math.sin(t*f+ph)*k;
+  cx.globalCompositeOperation='lighter';
+  const rot=M*t*.07,ca=Math.cos(rot),sa=Math.sin(rot);
+  const spin=(x,y)=>[.5+(x-.5)*ca-(y-.5)*sa*.6,.5+(x-.5)*sa*1.4+(y-.5)*ca];
+  const order=['deep','blue','mag','glow'];
+  order.forEach((k,i)=>{let [x,y,r]=S[k];
+    x+=wob(.17,.42+i*.11,i*2)+wob(.07,1.1+i*.2,i);y+=wob(.14,.36+i*.09,i*3+1)+wob(.06,.9+i*.17,i*5);
+    if(k!=='glow')[x,y]=spin(x,y);
+    r*=1+wob(.16,.55+i*.13,i)+(k==='glow'?pulse*.18:0);
+    blob(COL[k].join(','),x,y,r,k==='glow'?.95:.9)});
+  // manchas extras que orbitam pela tela
+  const sat=Math.max(.25,1-p*.6);
+  blob(COL.blue.join(','),.5+Math.cos(t*.31)*.55,.5+Math.sin(t*.27)*.45,.32*(1+wob(.2,.8,1)),.55*sat);
+  blob(COL.mag.join(','),.5+Math.cos(t*.23+2)*.6,.5+Math.sin(t*.37+1)*.5,.24*(1+wob(.25,.7,2)),.5*sat*(1-endMix));
+  if(!reduce)requestAnimationFrame(draw);
+}
+// granulado forte (como a referência), 6 quadros alternando
+const grains=[];for(let f=0;f<6;f++){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d'),d=g.createImageData(256,256);
+  for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=Math.random()<.5?34:58}
+  g.putImageData(d,0,0);grains.push(`url(${c.toDataURL()})`)}
+let gi=0;$('grain').style.backgroundImage=grains[0];
+if(!reduce)setInterval(()=>{gi=(gi+1)%grains.length;$('grain').style.backgroundImage=grains[gi]},70);
+requestAnimationFrame(draw);
+render();
+}
+</script>
+</body>
+</html>
